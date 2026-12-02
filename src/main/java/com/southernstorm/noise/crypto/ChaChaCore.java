@@ -188,13 +188,21 @@ public final class ChaChaCore {
 
 	private static void quarterRound(int[] v, int a, int b, int c, int d)
 	{
-		v[a] += v[b];
-		v[d] = leftRotate16(v[d] ^ v[a]);
-		v[c] += v[d];
-		v[b] = leftRotate12(v[b] ^ v[c]);
-		v[a] += v[b];
-		v[d] = leftRotate8(v[d] ^ v[a]);
-		v[c] += v[d];
-		v[b] = leftRotate7(v[b] ^ v[c]);
+		int va = v[a];
+		int vb = v[b];
+		int vc = v[c];
+		int vd = v[d];
+		va += vb;
+		vd = leftRotate16(vd ^ va);
+		vc += vd;
+		vb = leftRotate12(vb ^ vc);
+		va += vb;
+		vd = leftRotate8(vd ^ va);
+		vc += vd;
+		vb = leftRotate7(vb ^ vc);
+		v[a] = va;
+		v[b] = vb;
+		v[c] = vc;
+		v[d] = vd;
 	}
 }
