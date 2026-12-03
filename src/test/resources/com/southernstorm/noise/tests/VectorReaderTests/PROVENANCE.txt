@@ -1,0 +1,6 @@
+Owned fixture for VectorReaderTests.
+One complete vector extracted without changing its values from noise-c-basic.txt,
+https://github.com/rweather/noise-c/blob/5d0a74760320e5486ced302e36ccad91606aac43/tests/vector/noise-c-basic.txt
+Original corpus SHA-256: e826749cf90efda26be85410381f4b1f75552c61c7c0dcad7f9ffb4d639e4e45
+MIT license: Copyright (C) 2016 Southern Storm Software, Pty Ltd.
+The complete permission notice is in COPYING.noise-c beside this fixture.

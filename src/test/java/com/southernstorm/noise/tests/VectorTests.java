@@ -443,8 +443,8 @@ public class VectorTests {
 		total = 0;
 		skipped = 0;
 		failed = 0;
-    JsonReader reader = new JsonReader(jsonStream);
-    try {
+    try (Reader input = jsonStream) {
+      JsonReader reader = new JsonReader(input);
       reader.beginObject();
       while (reader.hasNext()) {
         String name = reader.nextName();
@@ -461,11 +461,6 @@ public class VectorTests {
         }
       }
       reader.endObject();
-    } catch (IOException e) {
-      System.err.println("Exception while parsing JSON: " + e.toString());
-      e.printStackTrace();
-    } finally {
-      reader.close();
     }
 		System.out.print(total);
 		System.out.print(" tests, ");
