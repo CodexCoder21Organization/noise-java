@@ -28,6 +28,7 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 
 import javax.crypto.BadPaddingException;
+import javax.crypto.AEADBadTagException;
 
 import com.southernstorm.noise.crypto.Blake2bMessageDigest;
 import com.southernstorm.noise.crypto.Blake2sMessageDigest;
@@ -122,6 +123,14 @@ public final class Noise {
 				return new AESGCMFallbackCipherState();
 			}
 		} else if (name.equals("ChaChaPoly")) {
+            if (!forceFallbacks) {
+                try {
+                    return new ChaChaPolyJceCipherState();
+                } catch (NoSuchAlgorithmException unavailable) {
+                    // This runtime has no provider for this algorithm; keep older platforms usable.
+                    return new ChaChaPolyCipherState();
+                }
+            }
 			return new ChaChaPolyCipherState();
 		}
 		throw new NoSuchAlgorithmException("Unknown Noise cipher algorithm name: " + name);
@@ -219,19 +228,10 @@ public final class Noise {
 	 * 
 	 * @throws BadPaddingException The AEAD exception.
 	 * 
-	 * If the underlying JDK does not have the AEADBadTagException
-	 * class, then this function will instead throw an instance of
-	 * the superclass BadPaddingException.
+     * AEADBadTagException is available on every supported Java 8 runtime.
 	 */
 	static void throwBadTagException() throws BadPaddingException
 	{
-		try {
-			Class<?> c = Class.forName("javax.crypto.AEADBadTagException");
-			throw (BadPaddingException)(c.newInstance());
-		} catch (ClassNotFoundException e) {
-		} catch (InstantiationException e) {
-		} catch (IllegalAccessException e) {
-		}
-		throw new BadPaddingException();
+		throw new AEADBadTagException();
 	}
 }
