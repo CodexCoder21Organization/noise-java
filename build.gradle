@@ -54,20 +54,7 @@ artifacts {
     archives javadocJar
 }
 
-def cloudsmithUser = project.hasProperty('cloudsmithUser') ? project.property('cloudsmithUser') : System.getenv('CLOUDSMITH_USER')
-def cloudsmithKey = project.hasProperty('cloudsmithApiKey') ? project.property('cloudsmithApiKey') : System.getenv('CLOUDSMITH_API_KEY')
-
 publishing {
-    repositories {
-        maven {
-            name = "cloudsmith"
-            url = "https://api-g.cloudsmith.io/maven/consensys/maven/"
-            credentials {
-                username = cloudsmithUser
-                password = cloudsmithKey
-            }
-        }
-    }
     publications {
         mavenJava(MavenPublication) {
             groupId = project.group
@@ -76,7 +63,7 @@ publishing {
             pom {
                 name = rootProject.name
                 description = "Java implementation of Noise security protocol"
-                url = "https://github.com/ConsenSys/noise-java "
+                url = "https://github.com/CodexCoder21Organization/noise-java"
                 licenses {
                     license {
                         name = 'The Apache License, Version 2.0'

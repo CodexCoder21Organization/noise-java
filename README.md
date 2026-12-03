@@ -22,7 +22,12 @@ Build and run all tests with JDK 17:
 ```sh
 ./gradlew --no-daemon test
 ./gradlew --no-daemon jar
+./gradlew --no-daemon generatePomFileForMavenJavaPublication
 ```
+
+The last command prepares the fork's POM under `build/publications/mavenJava/`.
+This checkout has no external Gradle publishing destination. Release the JAR and POM to
+`kotlin.directory` only after the source change has merged, using a new version.
 
 The Java classes retain Java 8 bytecode compatibility. The provider-specific tests use JDK 17's
 standard ChaCha20-Poly1305 provider. The test task includes both the original JUnit 4 vectors and
