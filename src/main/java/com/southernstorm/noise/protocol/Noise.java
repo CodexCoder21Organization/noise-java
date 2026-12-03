@@ -127,6 +127,8 @@ public final class Noise {
                 try {
                     return new ChaChaPolyJceCipherState();
                 } catch (NoSuchAlgorithmException unavailable) {
+                    if (unavailable.getCause() != null)
+                        throw new IllegalStateException("The advertised ChaCha20-Poly1305 provider could not be created", unavailable);
                     // This runtime has no provider for this algorithm; keep older platforms usable.
                     return new ChaChaPolyCipherState();
                 }

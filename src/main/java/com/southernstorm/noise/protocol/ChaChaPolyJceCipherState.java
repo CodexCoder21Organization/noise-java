@@ -2,11 +2,10 @@ package com.southernstorm.noise.protocol;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.ShortBufferException;
 import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
+import javax.crypto.SecretKey;
 import java.security.GeneralSecurityException;
 import java.security.NoSuchAlgorithmException;
 import java.security.Provider;
@@ -18,7 +17,7 @@ final class ChaChaPolyJceCipherState implements CipherState {
     private final Provider provider;
     private Cipher cipher;
     private byte[] key;
-    private SecretKeySpec keySpec;
+    private PacketKey keySpec;
     private long nonce;
 
     ChaChaPolyJceCipherState() throws NoSuchAlgorithmException {
@@ -50,7 +49,7 @@ final class ChaChaPolyJceCipherState implements CipherState {
                     ", but the key buffer contains " + input.length + " bytes");
         if (key != null) Arrays.fill(key, (byte)0);
         key = Arrays.copyOfRange(input, offset, offset + 32);
-        keySpec = new SecretKeySpec(key, "ChaCha20");
+        keySpec = new PacketKey(key);
         nonce = 0;
         try {
             // A new key starts a fresh provider state, including when the caller reinstalls the same key.
@@ -139,5 +138,16 @@ final class ChaChaPolyJceCipherState implements CipherState {
         keySpec = null;
         cipher = null;
         nonce = 0;
+    }
+
+    /** Shares the adapter-owned bytes, so rekey and destroy clear the supplied Key too. */
+    private static final class PacketKey implements SecretKey {
+        private static final long serialVersionUID = 1L;
+        private final byte[] bytes;
+        PacketKey(byte[] bytes) { this.bytes = bytes; }
+        @Override public String getAlgorithm() { return "ChaCha20"; }
+        @Override public String getFormat() { return "RAW"; }
+        @Override public byte[] getEncoded() { return bytes.clone(); }
+        @Override public void destroy() { Arrays.fill(bytes, (byte)0); }
     }
 }
