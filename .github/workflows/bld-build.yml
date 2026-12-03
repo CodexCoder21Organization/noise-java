@@ -1,0 +1,27 @@
+name: Build and test
+on:
+  push:
+    branches: [master]
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  bld-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./gradlew --no-daemon --stacktrace test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: build/test-results/test/*.xml
+          if-no-files-found: error
