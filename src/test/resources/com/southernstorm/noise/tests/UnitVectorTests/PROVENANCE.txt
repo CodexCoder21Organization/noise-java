@@ -1,0 +1,9 @@
+Owned test corpus for UnitVectorTests.testBasicVector
+
+Source: https://github.com/rweather/noise-c/blob/5d0a74760320e5486ced302e36ccad91606aac43/tests/vector/noise-c-basic.txt
+Commit: 5d0a74760320e5486ced302e36ccad91606aac43
+SHA-256: e826749cf90efda26be85410381f4b1f75552c61c7c0dcad7f9ffb4d639e4e45
+Bytes: 897794
+Expected vectors: 480
+Downloaded outside test execution on 2026-12-03. Unmodified source bytes.
+License: MIT; source repository COPYING is retained in COPYING.noise-c.
