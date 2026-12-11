@@ -5,7 +5,7 @@ import com.southernstorm.noise.protocol.Noise;
 import jdk.jfr.Recording;
 import jdk.jfr.consumer.RecordingFile;
 import org.conscrypt.Conscrypt;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.RepeatedTest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.Provider;
@@ -14,7 +14,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ChaChaPolyNativeProviderTests {
-    @Test
+    @RepeatedTest(10)
     public void nativePacketProviderReceivesWorkWithoutChangingTheProviderRegistry() throws Exception {
         assertTrue(Conscrypt.isAvailable(), "The supported platform artifact must provide its packet implementation");
         String nativeName = Conscrypt.newProvider().getName();
