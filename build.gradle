@@ -24,6 +24,10 @@ sourceCompatibility = 8
 targetCompatibility = 8
 
 dependencies {
+    // Separate platform artifacts keep the library usable on the supported desktop platforms.
+    for (platform in ['linux-x86_64', 'linux-aarch_64', 'osx-x86_64', 'osx-aarch_64', 'windows-x86_64']) {
+        implementation "org.conscrypt:conscrypt-openjdk:2.10.0:${platform}"
+    }
 
     // JUnit testing.
     testImplementation 'javax.xml.bind:jaxb-api:2.3.0'
