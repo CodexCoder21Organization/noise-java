@@ -28,6 +28,7 @@ final class ChaChaPolyJceCipherState implements CipherState {
         try {
             cipher = createCipher(null);
         } catch (NoSuchAlgorithmException unavailable) {
+            if (unavailable.getCause() != null) throw unavailable;
             Provider nativeProvider = NativeProviderHolder.INSTANCE;
             if (nativeProvider == null) throw unavailable;
             cipher = createCipher(nativeProvider);
@@ -125,13 +126,19 @@ final class ChaChaPolyJceCipherState implements CipherState {
             System.arraycopy(ciphertext, ciphertextOffset, plaintext, plaintextOffset, length);
             return length;
         }
+        // Providers may write output before rejecting a packet. Publish only a successful result.
+        byte[] decoded = new byte[resultLength];
         try {
             initializePacket(Cipher.DECRYPT_MODE, ad);
-            return cipher.doFinal(ciphertext, ciphertextOffset, length, plaintext, plaintextOffset);
+            int decodedLength = cipher.doFinal(ciphertext, ciphertextOffset, length, decoded, 0);
+            System.arraycopy(decoded, 0, plaintext, plaintextOffset, decodedLength);
+            return decodedLength;
         } catch (ShortBufferException | BadPaddingException failure) {
             throw failure;
         } catch (GeneralSecurityException failure) {
             throw new IllegalStateException("The selected ChaCha20-Poly1305 provider could not decrypt the packet", failure);
+        } finally {
+            Arrays.fill(decoded, (byte)0);
         }
     }
 
