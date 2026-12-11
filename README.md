@@ -2,22 +2,27 @@
 
 This temporary fork starts from [Noise-Java 22.1.0](https://github.com/Consensys-inc-archive/noise-java/tree/22.1.0).
 That repository is archived. The fork keeps the existing Noise packet format and public Java API,
-and uses the system ChaCha20-Poly1305 provider when it is available. Older runtimes keep the
-portable implementation. `Noise.setForceFallbacks(true)` still explicitly selects portable algorithms.
+and uses a private native ChaCha20-Poly1305 provider with the OpenJDK default. A provider a caller
+places ahead of that default keeps its priority. The native provider is never added to the process
+provider registry. Where its native library is unavailable, the configured JCA provider is used;
+a runtime without either keeps the portable implementation. `Noise.setForceFallbacks(true)` still explicitly selects portable algorithms.
 A provider failure while processing a packet is reported to the caller.
 
-The next fork coordinate is below. It is not published yet; these dependency examples apply after
-publication and do not replace the original `tech.pegasys:noise-java:22.1.0` artifact.
+The fork coordinate is below. It uses the original Maven group with a new version, so normal
+version selection replaces older Noise-Java dependencies without loading duplicate Java packages.
+The original `tech.pegasys:noise-java:22.1.0` artifact remains unchanged.
 
 ```gradle
 repositories { maven { url 'https://kotlin.directory/' } }
-dependencies { implementation 'community.kotlin.noise:noise-java:22.1.0-codexcoder21-1' }
+dependencies { implementation 'tech.pegasys:noise-java:22.1.1-codexcoder21-1' }
 ```
 
 Use only one Noise-Java artifact in a dependency graph: the fork retains the original Java packages.
-Consumers replacing the original artifact must remove its old dependency, including transitive declarations.
+Remove any older `community.kotlin.noise:noise-java` dependency when moving to this release.
+Maven runtime dependencies include separate Conscrypt artifacts for Linux x86-64/ARM64,
+macOS x86-64/ARM64 and Windows x86-64; no combined dependency JAR is required.
 
-Build and run all tests with JDK 17:
+Build and run all tests with OpenJDK 17.0.8 or newer in the JDK 17 line:
 
 ```sh
 ./gradlew --no-daemon test
@@ -30,7 +35,8 @@ This checkout has no external Gradle publishing destination. Release the JAR and
 `kotlin.directory` only after the source change has merged, using a new version.
 
 The Java classes retain Java 8 bytecode compatibility. The provider-specific tests use JDK 17's
-standard ChaCha20-Poly1305 provider. The test task includes both the original JUnit 4 vectors and
+standard ChaCha20-Poly1305 provider and native packet processing. Provider request tests use
+the JDK's recording API and remove their temporary recordings. The test task includes both the original JUnit 4 vectors and
 new JUnit 5 scenarios, with a 128 MiB test heap.
 
 Programmatic use:

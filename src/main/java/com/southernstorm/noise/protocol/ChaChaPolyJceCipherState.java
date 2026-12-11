@@ -11,9 +11,13 @@ import java.security.NoSuchAlgorithmException;
 import java.security.Provider;
 import java.util.Arrays;
 
-/** Uses the platform provider for complete ChaChaPoly packets. */
+/** Uses a selected JCA provider for complete ChaChaPoly packets. */
 final class ChaChaPolyJceCipherState implements CipherState {
     private static final String TRANSFORMATION = "ChaCha20-Poly1305";
+    private static final class NativeProviderHolder {
+        private static final Provider INSTANCE = org.conscrypt.Conscrypt.isAvailable()
+                ? org.conscrypt.Conscrypt.newProvider() : null;
+    }
     private final Provider provider;
     private Cipher cipher;
     private byte[] key;
@@ -21,7 +25,18 @@ final class ChaChaPolyJceCipherState implements CipherState {
     private long nonce;
 
     ChaChaPolyJceCipherState() throws NoSuchAlgorithmException {
-        cipher = createCipher(null);
+        try {
+            cipher = createCipher(null);
+        } catch (NoSuchAlgorithmException unavailable) {
+            Provider nativeProvider = NativeProviderHolder.INSTANCE;
+            if (nativeProvider == null) throw unavailable;
+            cipher = createCipher(nativeProvider);
+        }
+        // Preserve an explicitly preferred provider while accelerating the OpenJDK default.
+        if ("SunJCE".equals(cipher.getProvider().getName())) {
+            Provider nativeProvider = NativeProviderHolder.INSTANCE;
+            if (nativeProvider != null) cipher = createCipher(nativeProvider);
+        }
         provider = cipher.getProvider();
     }
 

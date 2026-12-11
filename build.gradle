@@ -12,9 +12,9 @@ apply plugin: "java"
 apply plugin: 'maven-publish'
 
 
-rootProject.version = "22.1.0-codexcoder21-1"
+rootProject.version = "22.1.1-codexcoder21-1"
 
-group 'community.kotlin.noise'
+group 'tech.pegasys'
 
 repositories {
     mavenCentral()
